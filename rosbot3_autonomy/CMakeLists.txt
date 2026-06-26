@@ -17,6 +17,7 @@ install(PROGRAMS
   scripts/mpc_reference_planner_node
   scripts/reliable_lane_detector_node
   scripts/bev_lane_detector_node
+  scripts/camera_debug_node
   DESTINATION lib/${PROJECT_NAME}
 )
 

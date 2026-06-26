@@ -171,6 +171,9 @@ ros2 launch rosbot3_bringup autonomy.launch.py lane_fusion_enabled:=true
 | `/rosbot3/scan` | `LaserScan` | lidar |
 | `/rosbot3/oak/rgb/color` | `Image` | OAK-D front camera |
 | `/clock` | `Clock` | Gazebo sim time |
+| `/rosbot3/debug/camera/raw` | `Image` | camera_debug_node passthrough |
+| `/rosbot3/debug/camera/bev` | `Image` | bird's-eye-view warp |
+| `/rosbot3/debug/camera/footprint` | `Image` | footprint + corridor overlay |
 
 ---
 
@@ -258,10 +261,44 @@ in the controller_manager troubleshooting in your notes).
 
 ---
 
+## Camera debug node
+
+`ros2 run rosbot3_autonomy camera_debug_node`
+
+Publishes three live debug views:
+
+- **`/rosbot3/debug/camera/raw`** — clean RGB feed from the OAK-D.
+- **`/rosbot3/debug/camera/bev`** — bird's-eye-view warp. Homography is computed from the
+  `oak_rgb_camera_optical_frame → rosbot3/base_link` TF. The node retries every second until
+  TF is available; before that the topic shows a black frame with a status message.
+- **`/rosbot3/debug/camera/footprint`** — raw camera with the robot ground-plane footprint
+  (green rectangle) and a 1 m / 2 m orange corridor projected onto it.
+
+Tune the BEV coverage in `camera_debug_node.py`:
+
+```python
+BEV_FORWARD_M  = 0.9   # metres ahead the BEV covers
+BEV_BACKWARD_M = 0.05  # metres behind robot centre
+BEV_SIDE_M     = 0.6   # half-width left/right
+```
+
+---
+
+## Branch structure
+
+| Branch | Purpose |
+|---|---|
+| `rosbot3_dev` | Stable base — MPC waypoint following, 3 clean autonomous laps |
+| `feature/lane-vision` | Camera debug node (BEV, footprint, corridor views) |
+| `feature/lane-detection` | OpenCV sliding-window lane detector (next) |
+
+> **Do not merge feature branches directly into `hammad_dev`.**  
+> Upstream sync: `git fetch upstream && git merge upstream/hammad_dev --no-ff`
+
+---
+
 ## Team notes
 
-- **Branch:** `rosbot3_dev` — do not merge directly into `hammad_dev`
-- **Upstream sync:** `git fetch upstream && git merge upstream/hammad_dev --no-ff`
-- **Next phase:** Nav2 integration for intersections/roundabouts (`feature/nav2` branch)
 - **Multi-robot:** Husarion spawn supports namespaces — spawn second robot with `namespace:=rosbot3_2`
+- **Nav2:** Future `feature/nav2` branch for intersections/roundabouts
 - **V2V:** Future `rosbot3_v2v` package goes alongside others in this repo

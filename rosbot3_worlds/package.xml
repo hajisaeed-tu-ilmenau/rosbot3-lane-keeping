@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>rosbot3_worlds</name>
+  <version>0.1.0</version>
+  <description>
+    Gazebo world launch files for ROSbot3 simulation.
+    World SDF files are shared from the qcar2_worlds package (same workspace).
+  </description>
+  <maintainer email="team@example.com">S6 Autonomous Driving Team</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>qcar2_worlds</exec_depend>
+  <exec_depend>launch</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

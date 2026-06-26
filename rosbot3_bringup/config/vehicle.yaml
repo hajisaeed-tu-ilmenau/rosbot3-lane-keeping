@@ -1,0 +1,18 @@
+# ROSbot3 PRO vehicle parameters
+vehicle:
+  ros__parameters:
+    use_sim_time: true
+    base_frame: base_link
+    lidar_frame: lidar
+
+    # Topics (match bridge.yaml)
+    command_topic:         /model/rosbot3/cmd_vel
+    desired_command_topic: /rosbot3/cmd_vel_desired
+    odometry_topic:        /model/rosbot3/odometry
+    scan_topic:            /rosbot3/lidar/scan
+    camera_topic:          /rosbot3/front_camera/image
+
+    # Physical dimensions (ROSbot3 PRO)
+    wheel_radius_m:        0.0625   # 125 mm diameter (approx. 130 mm real)
+    track_width_m:         0.180    # centre-to-centre wheel separation
+    vehicle_half_width_m:  0.115    # half of chassis width (230 mm)

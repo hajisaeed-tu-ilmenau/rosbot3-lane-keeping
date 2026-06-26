@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>rosbot3_bringup</name>
+  <version>0.1.0</version>
+  <description>Launch files and bridge config for ROSbot3 Gazebo simulation bringup.</description>
+  <maintainer email="team@example.com">S6 Autonomous Driving Team</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>rosbot_gazebo</exec_depend>
+  <exec_depend>rosbot3_autonomy</exec_depend>
+  <exec_depend>qcar2_worlds</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

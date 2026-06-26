@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>rosbot3_autonomy</name>
+  <version>0.1.0</version>
+  <description>
+    Differential-drive MPC lane-keeping stack for the ROSbot3 PRO.
+    Adapted from qcar2_autonomy (Ackermann) — kinematic model changed to
+    diff-drive (ψ̇ = ω, no wheelbase), topic defaults updated to /rosbot3/*.
+    Thin-wrapper entry points for perception nodes (bev/reliable lane detectors,
+    reference planner) delegate to qcar2_autonomy with ROSbot3 param overrides.
+  </description>
+  <maintainer email="team@example.com">S6 Autonomous Driving Team</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+
+  <!-- ROS2 core -->
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>tf2_msgs</exec_depend>
+
+  <!-- Solver: install via pip, not rosdep (not in jazzy apt index) -->
+  <!-- pip install cvxpy clarabel numpy scipy (with break-system-packages flag) -->
+
+  <!-- Custom messages (from the same metapackage) -->
+  <exec_depend>rosbot3_msgs</exec_depend>
+
+  <!-- Perception nodes delegate to qcar2_autonomy -->
+  <exec_depend>qcar2_autonomy</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

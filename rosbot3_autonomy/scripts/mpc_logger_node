@@ -1,0 +1,4 @@
+#!/usr/bin/env python3
+import sys
+from rosbot3_autonomy.mpc_logger_node import main
+sys.exit(main())

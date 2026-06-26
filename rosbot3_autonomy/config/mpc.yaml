@@ -1,0 +1,39 @@
+# ROSbot3 PRO — MPC solver configuration
+# Kinematic model: differential drive  (ψ̇ = ω, no wheelbase term)
+#
+# Control vector : [acceleration (m/s²),  angular_velocity (rad/s)]
+# State vector   : [x (m), y (m), v (m/s), heading (rad)]
+#
+# Changes vs QCar2 mpc.yaml:
+#   - removed   : wheelbase
+#   - max_steer → max_omega   (rad/s)
+#   - max_d_steer → max_d_omega (rad/s²)
+#   - max_speed, max_acc tuned for ROSbot3 PRO (~0.5 m/s nominal)
+
+model:
+  vehicle:
+    width: 0.230           # chassis width (m) — used for obstacle clearance margin
+    max_speed: 0.80        # m/s
+    max_acc: 1.50          # m/s²
+    max_d_acc: 3.00        # m/s³  (acceleration rate limit)
+    max_omega: 2.00        # rad/s  (replaces max_steer)
+    max_d_omega: 4.00      # rad/s² (replaces max_d_steer)
+
+controller:
+  prediction:
+    horizon_time: 4.0      # seconds — increased for tighter turns (was 3.0)
+    timestep: 0.2          # seconds per MPC step → 20 steps
+
+  target_speed: 0.25       # m/s default cruise speed (was 0.35; lower = more cornering margin)
+
+  weights:
+    # [along_track, cross_track, velocity, heading]
+    state_cost:       [8,  90, 20, 30]
+    final_state_cost: [8,  90, 20, 30]
+    # [acceleration, omega]
+    input_cost:       [5,   5]
+    input_rate_cost:  [20, 20]
+
+  obstacle:
+    safety_margin: 0.15    # extra metres beyond vehicle half-width
+    slack_penalty: 100000  # large → prioritise obstacle avoidance

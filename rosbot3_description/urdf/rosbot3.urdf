@@ -1,0 +1,350 @@
+<?xml version="1.0"?>
+<!--
+  ROSbot3 PRO differential-drive URDF for Gazebo Harmonic (gz-sim 8.x)
+  Kinematic model: skid-steer / differential drive (4 wheels, 2 driven sides)
+  Sensors        : front RGB camera + 360° LiDAR
+  Topics (Gazebo): /model/rosbot3/cmd_vel, /model/rosbot3/odometry,
+                   /model/rosbot3/tf,      /rosbot3/front_camera/image,
+                   /rosbot3/lidar/scan
+-->
+<robot name="rosbot3">
+
+  <!-- ========================= Materials ========================= -->
+  <material name="Black">
+    <color rgba="0.05 0.05 0.05 1.0"/>
+  </material>
+  <material name="Grey">
+    <color rgba="0.30 0.30 0.30 1.0"/>
+  </material>
+  <material name="DarkGrey">
+    <color rgba="0.12 0.12 0.12 1.0"/>
+  </material>
+  <material name="White">
+    <color rgba="0.90 0.90 0.90 1.0"/>
+  </material>
+  <material name="Orange">
+    <color rgba="1.00 0.50 0.00 1.0"/>
+  </material>
+
+  <!-- ========================= Base Link ========================= -->
+  <!--
+    Origin is at the ground plane between all four wheels.
+    Body box sits 0–90 mm above ground; sensors are above that.
+    ROSbot3 PRO: 320 × 235 × ~115 mm  (L × W × H including bumpers)
+    We approximate the drive chassis as 300 × 195 × 90 mm.
+  -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0.0 0.0 0.055"/>
+      <geometry>
+        <box size="0.300 0.195 0.090"/>
+      </geometry>
+      <material name="Grey"/>
+    </visual>
+    <!-- front bumper bump -->
+    <visual>
+      <origin xyz="0.155 0.0 0.045"/>
+      <geometry>
+        <box size="0.015 0.185 0.070"/>
+      </geometry>
+      <material name="DarkGrey"/>
+    </visual>
+    <!-- rear bumper bump -->
+    <visual>
+      <origin xyz="-0.155 0.0 0.045"/>
+      <geometry>
+        <box size="0.015 0.185 0.070"/>
+      </geometry>
+      <material name="DarkGrey"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.055"/>
+      <geometry>
+        <box size="0.310 0.195 0.090"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <!-- 3.5 kg distributed at body centroid -->
+      <origin xyz="0.0 0.0 0.045"/>
+      <mass value="3.5"/>
+      <inertia ixx="0.0298" ixy="0.0" ixz="0.0"
+               iyy="0.0314" iyz="0.0"
+               izz="0.0471"/>
+    </inertial>
+  </link>
+
+  <!-- ========================= Wheel Macro ========================= -->
+  <!--
+    Wheel dimensions (ROSbot3 PRO):
+      radius  = 62.5 mm  (125 mm diameter, close to real 130 mm)
+      width   = 45 mm
+    Track (centre-to-centre): 180 mm  → joint y = ±0.090 m
+    Wheelbase (front-to-rear axle): 200 mm → joint x = ±0.100 m
+  -->
+
+  <!-- Front Left -->
+  <joint name="wheel_front_left_joint" type="continuous">
+    <parent link="base_link"/>
+    <child  link="wheel_front_left"/>
+    <origin xyz=" 0.100  0.090  0.0625" rpy="-1.5708 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+  <link name="wheel_front_left">
+    <visual>
+      <origin xyz="0 0 0"/>
+      <geometry><cylinder radius="0.0625" length="0.045"/></geometry>
+      <material name="Black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0"/>
+      <geometry><cylinder radius="0.0625" length="0.045"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.250"/>
+      <inertia ixx="0.000326" ixy="0" ixz="0"
+               iyy="0.000326" iyz="0"
+               izz="0.000488"/>
+    </inertial>
+  </link>
+
+  <!-- Front Right -->
+  <joint name="wheel_front_right_joint" type="continuous">
+    <parent link="base_link"/>
+    <child  link="wheel_front_right"/>
+    <origin xyz=" 0.100 -0.090  0.0625" rpy="-1.5708 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+  <link name="wheel_front_right">
+    <visual>
+      <origin xyz="0 0 0"/>
+      <geometry><cylinder radius="0.0625" length="0.045"/></geometry>
+      <material name="Black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0"/>
+      <geometry><cylinder radius="0.0625" length="0.045"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.250"/>
+      <inertia ixx="0.000326" ixy="0" ixz="0"
+               iyy="0.000326" iyz="0"
+               izz="0.000488"/>
+    </inertial>
+  </link>
+
+  <!-- Rear Left -->
+  <joint name="wheel_rear_left_joint" type="continuous">
+    <parent link="base_link"/>
+    <child  link="wheel_rear_left"/>
+    <origin xyz="-0.100  0.090  0.0625" rpy="-1.5708 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+  <link name="wheel_rear_left">
+    <visual>
+      <origin xyz="0 0 0"/>
+      <geometry><cylinder radius="0.0625" length="0.045"/></geometry>
+      <material name="Black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0"/>
+      <geometry><cylinder radius="0.0625" length="0.045"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.250"/>
+      <inertia ixx="0.000326" ixy="0" ixz="0"
+               iyy="0.000326" iyz="0"
+               izz="0.000488"/>
+    </inertial>
+  </link>
+
+  <!-- Rear Right -->
+  <joint name="wheel_rear_right_joint" type="continuous">
+    <parent link="base_link"/>
+    <child  link="wheel_rear_right"/>
+    <origin xyz="-0.100 -0.090  0.0625" rpy="-1.5708 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+  <link name="wheel_rear_right">
+    <visual>
+      <origin xyz="0 0 0"/>
+      <geometry><cylinder radius="0.0625" length="0.045"/></geometry>
+      <material name="Black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0"/>
+      <geometry><cylinder radius="0.0625" length="0.045"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.250"/>
+      <inertia ixx="0.000326" ixy="0" ixz="0"
+               iyy="0.000326" iyz="0"
+               izz="0.000488"/>
+    </inertial>
+  </link>
+
+  <!-- ========================= LiDAR ========================= -->
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="lidar"/>
+    <origin xyz="0.0 0.0 0.115"/>
+  </joint>
+  <link name="lidar">
+    <visual>
+      <origin xyz="0 0 0.016"/>
+      <geometry><cylinder radius="0.040" length="0.032"/></geometry>
+      <material name="Black"/>
+    </visual>
+    <inertial>
+      <mass value="0.090"/>
+      <inertia ixx="0.000050" ixy="0" ixz="0"
+               iyy="0.000050" iyz="0"
+               izz="0.000072"/>
+    </inertial>
+  </link>
+
+  <!-- ========================= Front Camera ========================= -->
+  <!--
+    Placed at the front face of the chassis, ~10 cm above ground,
+    tilted 15° downward (pitch = +0.2618 rad) to see the road ahead.
+  -->
+  <joint name="front_camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="front_camera_link"/>
+    <origin xyz="0.155 0.0 0.075" rpy="0 0.2618 0"/>
+  </joint>
+  <link name="front_camera_link">
+    <visual>
+      <origin xyz="0 0 0"/>
+      <geometry><box size="0.015 0.030 0.015"/></geometry>
+      <material name="White"/>
+    </visual>
+    <inertial>
+      <mass value="0.020"/>
+      <inertia ixx="0.000001" ixy="0" ixz="0"
+               iyy="0.000001" iyz="0"
+               izz="0.000001"/>
+    </inertial>
+  </link>
+
+  <!-- ========================= Gazebo Plugins ========================= -->
+
+  <!--
+    DiffDrive plugin — listens on relative topic "cmd_vel" which Gazebo
+    scopes to /model/rosbot3/cmd_vel; publishes odometry to
+    /model/rosbot3/odometry and TF to /model/rosbot3/tf.
+
+    wheel_separation = 0.180 m  (left-wheel-center to right-wheel-center)
+    wheel_radius     = 0.0625 m
+  -->
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system"
+            name="gz::sim::systems::DiffDrive">
+      <left_joint>wheel_front_left_joint</left_joint>
+      <left_joint>wheel_rear_left_joint</left_joint>
+      <right_joint>wheel_front_right_joint</right_joint>
+      <right_joint>wheel_rear_right_joint</right_joint>
+      <wheel_separation>0.180</wheel_separation>
+      <wheel_radius>0.0625</wheel_radius>
+      <topic>cmd_vel</topic>
+      <odom_topic>odometry</odom_topic>
+      <tf_topic>tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_link</child_frame_id>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <max_linear_acceleration>3.0</max_linear_acceleration>
+      <min_linear_acceleration>-3.0</min_linear_acceleration>
+      <max_angular_acceleration>6.0</max_angular_acceleration>
+      <min_angular_acceleration>-6.0</min_angular_acceleration>
+    </plugin>
+  </gazebo>
+
+  <!--
+    Front camera — publishes image to absolute GZ topic
+    /rosbot3/front_camera/image  (and /rosbot3/front_camera/camera_info).
+    640×480, 60° FOV, 30 Hz.
+  -->
+  <gazebo reference="front_camera_link">
+    <sensor name="front_camera" type="camera">
+      <camera>
+        <horizontal_fov>1.0472</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.02</near>
+          <far>50.0</far>
+        </clip>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.002</stddev>
+        </noise>
+      </camera>
+      <always_on>1</always_on>
+      <update_rate>30</update_rate>
+      <topic>/rosbot3/front_camera/image</topic>
+      <visualize>false</visualize>
+    </sensor>
+  </gazebo>
+
+  <!--
+    360° LiDAR — publishes to /rosbot3/lidar/scan.
+    720 rays, 10 Hz, range 0.15–12 m.
+  -->
+  <gazebo reference="lidar">
+    <sensor name="lidar_sensor" type="gpu_lidar">
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>720</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159265</min_angle>
+            <max_angle> 3.14159265</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0</min_angle>
+            <max_angle>0</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>0.15</min>
+          <max>12.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.005</stddev>
+        </noise>
+      </lidar>
+      <always_on>1</always_on>
+      <update_rate>10</update_rate>
+      <topic>/rosbot3/lidar/scan</topic>
+    </sensor>
+  </gazebo>
+
+  <!-- ========================= Gazebo Material Refs ========================= -->
+  <gazebo reference="base_link">
+    <material>Gazebo/DarkGrey</material>
+  </gazebo>
+  <gazebo reference="lidar">
+    <material>Gazebo/Grey</material>
+  </gazebo>
+  <gazebo reference="wheel_front_left">
+    <material>Gazebo/Black</material>
+  </gazebo>
+  <gazebo reference="wheel_front_right">
+    <material>Gazebo/Black</material>
+  </gazebo>
+  <gazebo reference="wheel_rear_left">
+    <material>Gazebo/Black</material>
+  </gazebo>
+  <gazebo reference="wheel_rear_right">
+    <material>Gazebo/Black</material>
+  </gazebo>
+
+</robot>

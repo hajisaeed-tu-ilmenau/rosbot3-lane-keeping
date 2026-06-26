@@ -1,0 +1,97 @@
+# Per-node ROS2 parameter overrides for the ROSbot3 MPC stack.
+# Topics follow the official Husarion ROS API (namespace /rosbot3/).
+# Reference: https://github.com/husarion/rosbot_ros/blob/jazzy/ROS_API.md
+
+mpc_lidar_obstacle_node:
+  ros__parameters:
+    use_sim_time: true
+    scan_topic: /rosbot3/scan
+    odom_topic: /rosbot3/odometry/filtered
+    obstacle_topic: /mpc/obstacle
+    front_angle_deg: 25.0
+    detect_range_m: 2.5
+    min_range_m: 0.30
+    min_points: 2
+    min_radius_m: 0.15
+    face_depth_tolerance_m: 0.30
+    forward_angle_rad: 0.0
+    side_angle_min_deg: 30.0
+    side_angle_max_deg: 150.0
+
+mpc_reference_planner_node:
+  ros__parameters:
+    use_sim_time: true
+    odom_topic: /rosbot3/odometry/filtered
+    reference_path_topic: /mpc/reference_path
+    target_speed_topic: /mpc/target_speed
+    mode_topic: /mpc/mode
+    obstacle_topic: /mpc/obstacle
+    lane_model_topic: /rosbot3/lane/model
+    lane_target_topic: /planning/validated_target_x
+    normal_speed: 0.35
+    loop: true
+    prefer_side: left
+    speed_profile_enabled: true
+    max_straight_speed: 0.80
+    min_curve_speed: 0.18
+    max_lateral_accel_mps2: 0.45
+    curvature_lookahead_m: 2.00
+    lane_fusion_enabled: false
+    lane_fusion_max_correction_m: 0.06
+    lane_fusion_max_step_m: 0.006
+    lane_fusion_deadband_px: 0.0
+    lane_px_to_m: 0.0015
+    lane_fusion_gain: 0.35
+    lane_fusion_alpha: 0.25
+    lane_fusion_min_confidence: 0.30
+    lane_fusion_hold_low_confidence: true
+    lane_fusion_disable_heading_delta_rad: 3.20
+
+mpc_drive_node:
+  ros__parameters:
+    use_sim_time: true
+    odom_topic: /rosbot3/odometry/filtered
+    cmd_topic: /rosbot3/cmd_vel
+    reference_path_topic: /mpc/reference_path
+    target_speed_topic: /mpc/target_speed
+    target_speed: 0.35
+    reference_timeout_sec: 0.8
+    publish_rate_hz: 20.0
+    command_smoothing_enabled: true
+    omega_smoothing_alpha: 0.80
+    max_omega_rate_rps2: 5.0
+
+mpc_logger_node:
+  ros__parameters:
+    use_sim_time: true
+    odom_topic: /rosbot3/odometry/filtered
+    cmd_topic: /rosbot3/cmd_vel
+    reference_path_topic: /mpc/reference_path
+    obstacle_topic: /mpc/obstacle
+    mode_topic: /mpc/mode
+    target_speed_topic: /mpc/target_speed
+
+mpc_sensor_noise_node:
+  ros__parameters:
+    use_sim_time: true
+    raw_odom_topic: /rosbot3/odometry/filtered
+    raw_scan_topic: /rosbot3/scan
+    noisy_odom_topic: /mpc/noisy_odometry
+    noisy_scan_topic: /mpc/noisy_scan
+
+reliable_lane_detector_node:
+  ros__parameters:
+    use_sim_time: true
+    camera_topic: /rosbot3/oak/rgb/color
+    lane_model_topic: /rosbot3/lane/model
+
+bev_lane_detector_node:
+  ros__parameters:
+    use_sim_time: true
+    camera_topic: /rosbot3/oak/rgb/color
+    lane_model_topic: /rosbot3/lane/model
+
+record_path_node:
+  ros__parameters:
+    use_sim_time: true
+    odom_topic: /rosbot3/odometry/filtered   # must match MPC — same source, same drift

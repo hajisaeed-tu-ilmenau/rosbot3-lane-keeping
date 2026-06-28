@@ -42,7 +42,7 @@ ROBOT_H = 0.220   # used for 3-D corners projection
 # Reduce FORWARD_M if too much sky appears in the BEV top half.
 BEV_FORWARD_M  = 0.9   # how far ahead to look (m)
 BEV_BACKWARD_M = 0.05  # how far behind robot centre
-BEV_SIDE_M     = 0.6   # half-width left/right (m)
+BEV_SIDE_M     = 1.5   # half-width left/right (m) — wide enough to see both solid lines
 BEV_OUTPUT_W   = 480   # output image width  (pixels)
 BEV_OUTPUT_H   = 640   # output image height (pixels)
 

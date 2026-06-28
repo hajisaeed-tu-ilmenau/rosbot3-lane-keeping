@@ -18,6 +18,8 @@ install(PROGRAMS
   scripts/reliable_lane_detector_node
   scripts/bev_lane_detector_node
   scripts/camera_debug_node
+  scripts/lane_detector_node
+  scripts/lane_controller_node
   DESTINATION lib/${PROJECT_NAME}
 )
 

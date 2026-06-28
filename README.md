@@ -8,6 +8,41 @@
 
 ---
 
+## Project Status
+
+### ✅ Done
+
+| Component | Notes |
+|---|---|
+| MPC waypoint following | Stable autonomous laps at 0.25 m/s; diff-drive kinematic adaptation complete |
+| BEV camera pipeline | TF-based homography, retry timer, sky masking, corridor overlay |
+| Sliding window lane detector | Histogram-based base search, 9-window tracker, polynomial fit, lateral offset published |
+| Lane detector debug image | Binary BEV + windows + histogram strip + BOTH/L+EST/LOST label |
+| Python dependency fix | numpy 1.26.4 + scipy 1.13.1 + cvxpy 1.5.3 — all three compatible |
+| track_waypoints.npy | Recorded and committed to `rosbot3_autonomy/config/` |
+
+### 🔄 In Progress
+
+| Component | Notes |
+|---|---|
+| Lane keeping (optimisation needed) | Centre dashed line detected reliably. Right solid line detection is intermittent due to BEV blind spot (camera cannot see road directly below). Fallback `L+EST` mode estimates lane centre from dashed line + expected lane width. Offset accuracy and controller tuning still need work before the lane detector can reliably drive the robot. |
+
+### 🔜 To Do
+
+| Task | Priority |
+|---|---|
+| Fix right solid line detection (BEV coverage + thresholding) | High |
+| Tune lane controller gains and test full lane-keeping loop | High |
+| Single obstacle detection and avoidance (LiDAR) | Medium |
+| Multiple obstacle avoidance | Medium |
+| Complete stop if avoidance not possible | Medium |
+| LiDAR noise injection for real-world preparation | Low |
+| IMU / gyro integration as lateral stabiliser | Low |
+| OAK-D stereo depth for 3D obstacle detection | Low |
+| Lane fusion: MPC + lane offset combined | Low |
+
+---
+
 ## Workspace structure
 
 This repo (`rosbot3_autonomous_lanes/`) lives inside a colcon workspace alongside several
@@ -57,8 +92,10 @@ sudo apt install ros-jazzy-gz-ros2-control
 # vcs tool (for pulling Husarion simulation dependencies)
 sudo apt install python3-vcstool
 
-# Python solver dependencies (not in rosdep — install via pip)
-pip install cvxpy clarabel numpy scipy opencv-python --break-system-packages
+# Python solver dependencies — versions pinned for numpy<2 compatibility
+# numpy<2 required by cv_bridge; cvxpy 1.5.3 and scipy 1.13.1 are the
+# last releases that do not require numpy>=2.0
+pip install "numpy<2" "cvxpy==1.5.3" "scipy==1.13.1" clarabel opencv-python --break-system-packages
 ```
 
 ---
@@ -174,6 +211,8 @@ ros2 launch rosbot3_bringup autonomy.launch.py lane_fusion_enabled:=true
 | `/rosbot3/debug/camera/raw` | `Image` | camera_debug_node passthrough |
 | `/rosbot3/debug/camera/bev` | `Image` | bird's-eye-view warp |
 | `/rosbot3/debug/camera/footprint` | `Image` | footprint + corridor overlay |
+| `/rosbot3/lane/center_offset` | `Float32` | lateral offset from lane centre (metres) |
+| `/rosbot3/debug/lane/detection` | `Image` | sliding window debug + histogram strip |
 
 ---
 
@@ -219,6 +258,19 @@ Gazebo (Husarion ros2_control)
 ---
 
 ## Troubleshooting
+
+**Gazebo window does not appear / hangs on startup**  
+Usually caused by stale shared memory or a crashed WSLg compositor.
+```bash
+sudo pkill -9 -f gz
+sudo rm -rf /dev/shm/fastrtps_*
+rm -rf ~/.gz/sim/8/gui.config   # delete corrupted GUI config
+```
+If the window still does not appear, restart WSLg from Windows PowerShell:
+```powershell
+wsl --shutdown
+```
+Then reopen WSL and relaunch.
 
 **`No module named 'rosbot3_autonomy'`**  
 Run `source ~/rb3/install/setup.bash` before launching.
@@ -286,11 +338,11 @@ BEV_SIDE_M     = 0.6   # half-width left/right
 
 ## Branch structure
 
-| Branch | Purpose |
-|---|---|
-| `rosbot3_dev` | Stable base — MPC waypoint following, 3 clean autonomous laps |
-| `feature/lane-vision` | Camera debug node (BEV, footprint, corridor views) |
-| `feature/lane-detection` | OpenCV sliding-window lane detector (next) |
+| Branch | Purpose | Status |
+|---|---|---|
+| `rosbot3_dev` | Stable base — MPC waypoint following, clean autonomous laps | ✅ Stable |
+| `feature/lane-vision` | Camera debug node (BEV, footprint, corridor views) | ✅ Merged into main launch |
+| `feature/lane-detection` | OpenCV sliding-window lane detector + lane controller | 🔄 Active development |
 
 > **Do not merge feature branches directly into `hammad_dev`.**  
 > Upstream sync: `git fetch upstream && git merge upstream/hammad_dev --no-ff`

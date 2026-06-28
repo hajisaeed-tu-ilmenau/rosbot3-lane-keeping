@@ -1,0 +1,4 @@
+#!/usr/bin/env python3
+from rosbot3_autonomy.lane_detector_node import main
+import sys
+sys.exit(main())

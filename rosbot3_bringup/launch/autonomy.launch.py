@@ -49,6 +49,10 @@ def generate_launch_description():
         DeclareLaunchArgument("lane_fusion_enabled", default_value="false"),
         DeclareLaunchArgument("start_mpc",           default_value="true",
                               description="Set false to spawn robot only (use for waypoint recording)"),
+        DeclareLaunchArgument("start_camera_debug",  default_value="true",
+                              description="Launch camera_debug_node (BEV + footprint views)"),
+        DeclareLaunchArgument("start_lane_control", default_value="false",
+                              description="Launch lane detector only (MPC still drives; lane offset published for fusion)"),
 
         # These env vars are read by spawn_robot.yaml as argument defaults
         SetEnvironmentVariable("ROBOT_MODEL",     "rosbot"),
@@ -111,7 +115,37 @@ def generate_launch_description():
             ],
         ),
 
-        # 3. MPC autonomy nodes (delayed to let robot finish spawning)
+        # 3. Camera debug node (BEV + footprint views) — starts after robot TF is live
+        TimerAction(
+            period=18.0,
+            actions=[
+                Node(
+                    package="rosbot3_autonomy",
+                    executable="camera_debug_node",
+                    name="camera_debug_node",
+                    output="screen",
+                    condition=IfCondition(LaunchConfiguration("start_camera_debug")),
+                ),
+            ],
+        ),
+
+        # 4. Lane vision: detector only — publishes /rosbot3/lane/center_offset
+        #    MPC continues to drive; offset is available for fusion or monitoring
+        TimerAction(
+            period=20.0,
+            actions=[
+                Node(
+                    package="rosbot3_autonomy",
+                    executable="lane_detector_node",
+                    name="lane_detector_node",
+                    output="screen",
+                    parameters=[{"lane_side": "right"}],
+                    condition=IfCondition(LaunchConfiguration("start_lane_control")),
+                ),
+            ],
+        ),
+
+        # 5. MPC autonomy nodes
         #    Pass start_mpc:=false to skip this block (e.g. during waypoint recording)
         TimerAction(
             period=16.0,
